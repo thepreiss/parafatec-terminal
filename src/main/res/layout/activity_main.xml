@@ -1,0 +1,962 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:keepScreenOn="true">
+
+    <!-- ZONA MORTA PELA MANCHA ESTÁ NO CANTO SUPERIOR ESQUERDO. DEIXAR TUDO PRETO AQUI -->
+    <ImageView
+        android:id="@+id/ivUpdateNotice"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="16dp"
+        android:layout_alignParentLeft="true"
+        android:layout_alignParentTop="true"
+        android:src="@android:drawable/stat_notify_sync_noanim"
+        android:tint="#FFFFFF"
+        android:alpha="0.5"
+        android:visibility="visible"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <!-- Câmera no lado DIREITO agora -->
+    <RelativeLayout
+        android:layout_width="400dp"
+        android:layout_height="match_parent"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true">
+
+        <com.parafatec.terminal.camera.CameraPreview
+            android:id="@+id/cameraPreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#66000000" />
+        
+        <View
+            android:id="@+id/scannerBorder"
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_centerInParent="true"
+            android:background="@drawable/scanner_border" />
+    </RelativeLayout>
+
+    <!-- Quadrante Interativo: Área central e inferior -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_toLeftOf="@+id/cameraPreview"
+        android:layout_marginRight="400dp"
+        android:padding="32dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Aguardando..."
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+            
+        <TextView
+            android:id="@+id/tvInstrucao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Posicione cartão ou celular à DIREITA."
+            android:textColor="#AAAAAA"
+            android:textSize="20sp"
+            android:layout_marginBottom="32dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            
+            <Button
+                android:id="@+id/btnNovoCliente"
+                android:layout_width="wrap_content"
+                android:layout_height="80dp"
+                android:text="NOVO CADASTRO"
+                android:background="#0D47A1"
+                android:textColor="#FFFFFF"
+                android:paddingLeft="32dp"
+                android:paddingRight="32dp"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+                
+            <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                
+            <Button
+                android:id="@+id/btnToggleCâmera"
+                android:layout_width="wrap_content"
+                android:layout_height="80dp"
+                android:text="VIRA CÂMERA"
+                android:background="#444444"
+                android:textColor="#FFFFFF"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout 
+        android:id="@+id/qrOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#E6000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+        
+        <!-- BARRA DE PROGRESSO MINIMALISTA -->
+        <View 
+            android:id="@+id/premiumProgressBar"
+            android:layout_width="0dp"
+            android:layout_height="3dp"
+            android:layout_gravity="top|left"
+            android:background="#2196F3"
+            android:visibility="gone" />
+        
+        <!-- TEXTO DE STATUS INTERATIVO (Para quando estiver identificando/falando) -->
+        <TextView
+            android:id="@+id/tvInterativoStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="120dp"
+            android:gravity="right"
+            android:text="Consultando código..."
+            android:textColor="#FFFFFF"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- MODAL DE AVISO GERAL (ERROS/CÓDIGO INVÁLIDO) -->
+        <LinearLayout 
+            android:id="@+id/dialogAvisoGeral"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_error" 
+            android:padding="32dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:id="@+id/tvAvisoGeralTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ALERTA ⚠️"
+                android:textColor="#FFFFFF"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <TextView
+                android:id="@+id/tvAvisoGeralSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Este código não foi identificado."
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:layout_marginTop="24dp"
+                android:gravity="center" />
+                
+            <TextView
+                android:id="@+id/tvAvisoGeralDica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tente novamente ou fale com o balcão."
+                android:textColor="#FFCDD2"
+                android:textSize="20sp"
+                android:layout_marginTop="16dp"
+                android:gravity="center" />
+        </LinearLayout>
+
+        <!-- MODAL DE PLANO VENCIDO -->
+        <LinearLayout 
+            android:id="@+id/dialogPlanoVencido"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_error" 
+            android:padding="32dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ACESSO RESTRITO 🚫"
+                android:textColor="#FFFFFF"
+                android:textSize="38sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Seu plano mensal está vencido."
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:layout_marginTop="24dp"
+                android:gravity="center" />
+                
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Por favor, dirija-se ao balcão para\nregularizar seu acesso com a equipe."
+                android:textColor="#FFCDD2"
+                android:textSize="22sp"
+                android:layout_marginTop="16dp"
+                android:gravity="center" />
+                
+            <Button
+                android:id="@+id/btnEntendiVencido"
+                android:layout_width="250dp"
+                android:layout_height="70dp"
+                android:layout_marginTop="32dp"
+                android:layout_gravity="center"
+                android:text="ENTENDI"
+                android:background="#D32F2F"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        
+        <!-- MODAL TIPO CADASTRO -->
+        <LinearLayout 
+            android:id="@+id/dialogTipoCadastro"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark" 
+            android:padding="32dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TIPO DE CLIENTE"
+                android:textColor="#FFFFFF"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:layout_marginTop="32dp"
+                android:orientation="horizontal">
+                
+                <Button
+                    android:id="@+id/btnEscolherMensalista"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="MENSALISTA\n(Código 999...)"
+                    android:background="#2196F3"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+                    
+                <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                
+                <Button
+                    android:id="@+id/btnEscolherDiarista"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="DIARISTA\n(Avulso)"
+                    android:background="#4CAF50"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- MODAL DIARISTA PAGAMENTO (PIX) -->
+        <LinearLayout 
+            android:id="@+id/dialogDiaristaPix"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark" 
+            android:padding="24dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="PAGAMENTO DIARISTA"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <TextView
+                android:id="@+id/tvDiaristaValor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Valor: R$ 0,00"
+                android:textColor="#4CAF50"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp"
+                android:gravity="center" />
+
+            <ImageView
+                android:id="@+id/ivPixQrCode"
+                android:layout_width="250dp"
+                android:layout_height="250dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:background="#FFFFFF"
+                android:padding="8dp"
+                android:visibility="gone" />
+                
+            <TextView
+                android:id="@+id/tvPixInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Deseja pagar agora via PIX ou no balcão?"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:layout_marginTop="16dp"
+                android:gravity="center" />
+                
+            <LinearLayout
+                android:id="@+id/llDiaristaBotoesPagamento"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
+                
+                <Button
+                    android:id="@+id/btnPagarBalcao"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="PAGAR NO\nBALCÃO"
+                    android:background="#607D8B"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+                    
+                <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                
+                <Button
+                    android:id="@+id/btnGerarPix"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="GERAR\nPIX AQUI"
+                    android:background="#009688"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnConfirmarPixPago"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="16dp"
+                android:text="JÁ PAGUEI (LIBERAR)"
+                android:background="#4CAF50"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnVoltarPix"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="VOLTAR / CANCELAR"
+                android:layout_marginTop="12dp"
+                android:background="#333333"
+                android:textColor="#BBBBBB"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Formulário de Placa posicionado NO CENTRO-INFERIOR OU DIREITA, LONGE DO TOPO ESQUERDO -->
+        <LinearLayout 
+            android:id="@+id/dialogFormPlaca"
+            android:layout_width="500dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark"
+            android:padding="24dp"
+            android:visibility="visible">
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Identificação do Veículo"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+                
+            <EditText
+                android:id="@+id/etPlacaTexto"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="24dp"
+                android:hint="Digite a Placa (Ex: ABC1D23)"
+                android:textColorHint="#666666"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:background="#333333"
+                android:paddingLeft="16dp"
+                android:inputType="textCapCharacters"
+                android:maxLength="7"/>
+                
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/btnTipoMoto"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="MOTO"
+                    android:background="#2196F3"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+                <View android:layout_width="8dp" android:layout_height="match_parent"/>
+                <Button
+                    android:id="@+id/btnTipoBicicleta"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="BIKE"
+                    android:background="#444444"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+                <View android:layout_width="8dp" android:layout_height="match_parent"/>
+                <Button
+                    android:id="@+id/btnTipoCarro"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="CARRO"
+                    android:background="#444444"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold"/>
+            </LinearLayout>
+            
+            <Button
+                android:id="@+id/btnGerarQrCodeServer"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:text="GERAR CÓDIGO"
+                android:layout_marginTop="24dp"
+                android:background="#0D47A1"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold"/>
+                
+             <Button
+                android:id="@+id/btnCancelarForm"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="CANCELAR"
+                android:layout_marginTop="8dp"
+                android:background="#222222"
+                android:textColor="#999999" />
+        </LinearLayout>
+
+        <!-- MODAL DE SUCESSO GERAL (CARROS) -->
+        <LinearLayout 
+            android:id="@+id/dialogGenericSuccess"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_success" 
+            android:padding="32dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:id="@+id/tvGenericTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OPERAÇÃO CONCLUÍDA! ✅"
+                android:textColor="#FFFFFF"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <TextView
+                android:id="@+id/tvGenericInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Placa ABC1234"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:layout_marginTop="24dp"
+                android:gravity="center" />
+                
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Valeu e até a próxima!"
+                android:textColor="#BBBBBB"
+                android:textSize="20sp"
+                android:layout_marginTop="24dp"
+                android:gravity="center" />
+        </LinearLayout>
+        
+        <!-- MODAL DE CHECKOUT MOTO (RELEMBRE GANCHOS) -->
+        <LinearLayout 
+            android:id="@+id/dialogCheckoutMoto"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_success" 
+            android:padding="32dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SAÍDA CONFIRMADA! ✅"
+                android:textColor="#FFFFFF"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <TextView
+                android:id="@+id/tvMotoCheckoutInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Oi, Mensalista!\nPlaca: ABC-1234"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:layout_marginTop="16dp"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/tvGanchosCheckout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Não esqueça seu capacete\nno(s) gancho(s): 5, 6"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:layout_marginTop="24dp"
+                android:gravity="center" />
+                
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Valeu e até a próxima!"
+                android:textColor="#BBBBBB"
+                android:textSize="20sp"
+                android:layout_marginTop="24dp"
+                android:gravity="center" />
+        </LinearLayout>
+
+        <!-- QR Code na DIREITA -->
+        <LinearLayout 
+            android:id="@+id/dialogQrFinal"
+            android:layout_width="500dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark"
+            android:padding="24dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Continue no celular"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+                
+            <ImageView
+                android:id="@+id/ivQrCode"
+                android:layout_width="180dp"
+                android:layout_height="180dp"
+                android:layout_marginTop="16dp"
+                android:layout_gravity="center"
+                android:background="#FFFFFF"
+                android:padding="8dp" />
+                
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Aponte a câmera para o código, finalize o cadastro e passe no atendimento para ativar seu acesso."
+                android:textColor="#AAAAAA"
+                android:textSize="18sp"
+                android:layout_marginTop="16dp" />
+                
+            <TextView
+                android:id="@+id/tvContagemRegressiva"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="O código expira em 30 segundos..."
+                android:textColor="#FFEB3B"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp"
+                android:gravity="center" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="65dp"
+                android:layout_marginTop="20dp"
+                android:orientation="horizontal">
+                
+                <Button
+                    android:id="@+id/btnMaisTempo"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="+ TEMPO"
+                    android:textSize="18sp"
+                    android:background="#004D40"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold" />
+                    
+                <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                
+                <Button
+                    android:id="@+id/btnFecharQr"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="FECHAR"
+                    android:textSize="18sp"
+                    android:background="#333333"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- SELETOR DE VEÍCULO (MENSALISTAS MULTI) -->
+        <LinearLayout 
+            android:id="@+id/dialogVeiculos"
+            android:layout_width="500dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark"
+            android:padding="24dp"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Qual é o veículo?"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+            <LinearLayout
+                android:id="@+id/containerBotoesVeiculos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical" />
+            <Button
+                android:id="@+id/btnCancelarVeiculo"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="16dp"
+                android:text="CANCELAR"
+                android:background="#222222"
+                android:textColor="#999999" />
+        </LinearLayout>
+
+        <!-- DIÁLOGO DE CAPACETES -->
+        <LinearLayout 
+            android:id="@+id/dialogCapacetes"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark"
+            android:padding="24dp"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/tvTituloCapacetes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Deseja guardar capacetes?"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+            
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/btnCaps0"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="NENHUM"
+                    android:background="#444444"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+                <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                <Button
+                    android:id="@+id/btnCaps1"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="1 CAPACETE"
+                    android:background="#444444"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+                <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                <Button
+                    android:id="@+id/btnCaps2"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="2 CAPACETES"
+                    android:background="#444444"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            
+            <!-- LISTA DE GANCHOS (Sugeridos automaticamente mas visíveis) -->
+            <TextView
+                android:id="@+id/tvGanchosSugeridos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Ganchos Sugeridos: ..."
+                android:textColor="#2196F3"
+                android:textSize="22sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnConfirmarCheckinMoto"
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="24dp"
+                android:text="CONFIRMAR ENTRADA"
+                android:background="#0D47A1"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- NOVO DIÁLOGO: SELETOR VISUAL DE GANCHOS -->
+        <LinearLayout 
+            android:id="@+id/dialogSeletorGanchos"
+            android:layout_width="550dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|right"
+            android:layout_marginRight="64dp"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_dark"
+            android:padding="24dp"
+            android:visibility="gone">
+            
+            <TextView
+                android:id="@+id/tvInstrucaoSeletorGanchos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Escolha os ganchos"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+                
+            <GridLayout
+                android:id="@+id/gridGanchos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:columnCount="5"
+                android:rowCount="4"
+                android:alignmentMode="alignMargins"
+                android:columnOrderPreserved="false"
+                android:layout_gravity="center"
+                android:padding="8dp">
+                <!-- Botões gerados dinamicamente via código -->
+            </GridLayout>
+            
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="70dp"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
+                
+                <Button
+                    android:id="@+id/btnCancelarSelecaoGanchos"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="VOLTAR"
+                    android:background="#333333"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+                    
+                <View android:layout_width="16dp" android:layout_height="match_parent"/>
+                
+                <Button
+                    android:id="@+id/btnConfirmarSelecaoGanchos"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="2"
+                    android:text="CONFIRMAR"
+                    android:background="#0D47A1"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:visibility="invisible" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- PROTETOR DE TELA (SCREENSAVER) -->
+    <FrameLayout 
+        android:id="@+id/screensaverOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F2000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+        
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|right"
+            android:layout_marginRight="80dp"
+            android:orientation="vertical"
+            android:gravity="center">
+            
+            <ImageView
+                android:id="@+id/ivScreensaverLogo"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:src="@drawable/ic_launcher_foreground"
+                android:alpha="0.6" />
+            
+            <TextView
+                android:id="@+id/tvScreensaverInstrucao"
+                android:layout_width="400dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="Terminal pronto...\n\nAPONTE SEU QR CODE\nOU TOQUE NA TELA\nPARA COMEÇAR"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:alpha="0.8" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- MODAL DE ATUALIZAÇÃO OTA -->
+    <LinearLayout
+        android:id="@+id/dialogUpdateFlow"
+        android:layout_width="450dp"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:background="@drawable/bg_glass_dark"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ATUALIZAÇÃO DO TERMINAL"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <TextView
+            android:id="@+id/tvUpdateDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Nova versão disponível.\nToque abaixo para iniciar o download seguro."
+            android:textColor="#BBBBBB"
+            android:textSize="18sp"
+            android:gravity="center" />
+
+        <ProgressBar
+            android:id="@+id/pbUpdateProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="32dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnUpdateCancel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="AGORA NÃO"
+                android:background="#444444"
+                android:textColor="#FFFFFF" />
+
+            <View android:layout_width="16dp" android:layout_height="match_parent"/>
+
+            <Button
+                android:id="@+id/btnUpdateConfirm"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="ATUALIZAR"
+                android:background="#00BFA5"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</RelativeLayout>

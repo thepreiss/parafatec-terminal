@@ -1,0 +1,10 @@
+// Root build script (Modern syntax)
+plugins {
+    id 'com.android.application' version '8.7.0' apply false
+}
+
+// No longer need clean task defined here if using default, 
+// but keeping it simple.
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

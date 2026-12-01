@@ -1,0 +1,9 @@
+<resources>
+    <style name="AppTheme" parent="android:Theme.Holo">
+        <item name="android:windowBackground">@color/pureBlack</item>
+        <item name="android:colorBackground">@color/pureBlack</item>
+    </style>
+    <style name="AppTheme.NoActionBar" parent="android:Theme.Holo.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/pureBlack</item>
+    </style>
+</resources>
